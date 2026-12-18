@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import CartPage from '@/features/customerCart/pages/CartPage';
 import AddressesPage from '@/features/customerAddresses/pages/AddressesPage';
-import OrdersPage from '@/features/customerOrders/pages/OrdersPage';
+import OrdersPage from '@/features/myOrderHistory/pages/OrdersPage';
 
 const TABS = [
   { key: 'cart', label: 'My Cart' },

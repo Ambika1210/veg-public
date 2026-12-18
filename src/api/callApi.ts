@@ -52,6 +52,12 @@ export default async function apiCall({
 
     return await axios(config);
   } catch (error: unknown) {
+    const err = error as { response?: { status?: number } };
+    if (err?.response?.status === 401 && typeof window !== 'undefined') {
+      localStorage.removeItem('token');
+      localStorage.removeItem('customer');
+      window.dispatchEvent(new Event('auth:unauthorized'));
+    }
     if (error instanceof Error) {
       throw error;
     }

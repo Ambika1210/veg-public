@@ -1,11 +1,34 @@
-import React from 'react';
+'use client';
+
+import React, { useState } from 'react';
 import { PublicProduct } from '../api/productApi';
+import BuyNowDrawer from '../../../createOrder/components/BuyNowDrawer';
+import { useCustomerAuth } from '@/context/CustomerAuthContext';
 
 interface ProductCardProps {
   product: PublicProduct;
 }
 
 export default function ProductCard({ product }: ProductCardProps) {
+  const [quantity, setQuantity] = useState(1);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const { isAuthenticated, openAuthModal } = useCustomerAuth();
+
+  const handleBuyNowClick = () => {
+    if (!isAuthenticated) {
+      openAuthModal(() => setDrawerOpen(true));
+      return;
+    }
+    setDrawerOpen(true);
+  };
+
+  const handleDecrease = () => {
+    setQuantity((prev) => Math.max(1, prev - 1));
+  };
+
+  const handleIncrease = () => {
+    setQuantity((prev) => prev + 1);
+  };
   return (
     <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col hover:shadow-md transition">
       <div className="h-40 bg-[#F0FDF4] flex items-center justify-center overflow-hidden">
@@ -40,8 +63,46 @@ export default function ProductCard({ product }: ProductCardProps) {
             ₹{product.price}{' '}
             <span className="text-xs font-normal text-slate-500">/ {product.unit || 'kg'}</span>
           </span>
+
+          <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden">
+            <button
+              type="button"
+              onClick={handleDecrease}
+              disabled={!product.is_available || quantity <= 1}
+              className="px-2.5 py-1 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+            >
+              -
+            </button>
+            <span className="px-2.5 py-1 text-sm font-semibold text-[#0F172A] min-w-[2rem] text-center">
+              {quantity}
+            </span>
+            <button
+              type="button"
+              onClick={handleIncrease}
+              disabled={!product.is_available}
+              className="px-2.5 py-1 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+            >
+              +
+            </button>
+          </div>
         </div>
+
+        <button
+          type="button"
+          onClick={handleBuyNowClick}
+          disabled={!product.is_available}
+          className="w-full py-2 rounded-lg bg-[#15803D] text-white text-sm font-semibold hover:bg-[#166534] disabled:opacity-50 transition cursor-pointer"
+        >
+          Buy Now
+        </button>
       </div>
+
+      <BuyNowDrawer
+        isOpen={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        product={product}
+        initialQuantity={quantity}
+      />
     </div>
   );
 }
